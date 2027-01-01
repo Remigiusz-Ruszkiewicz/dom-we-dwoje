@@ -22,7 +22,11 @@ public class App : Application
     }
     public override void OnFrameworkInitializationCompleted(){
         var view=new Home();
-        if(ApplicationLifetime is ISingleViewApplicationLifetime web) web.MainView=view;
+        if(ApplicationLifetime is ISingleViewApplicationLifetime web){
+            // The browser host already accounts for all four iOS safe-area insets.
+            TopLevel.SetAutoSafeAreaPadding(view,false);
+            web.MainView=view;
+        }
         if(ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
             desktop.MainWindow=new Window{Title="Razem • Podgląd lokalny",Width=406,Height=820,Content=view};
         base.OnFrameworkInitializationCompleted();
@@ -58,10 +62,10 @@ public class Home : UserControl
     }
     static Button MainButton(string s,Action click)=>B(s,click,Green,White);
     readonly StackPanel body=new(){Spacing=12,Margin=new(16,8,16,24)};
-    readonly ScrollViewer scroll=new();
+    readonly ScrollViewer scroll=new(){HorizontalScrollBarVisibility=ScrollBarVisibility.Disabled,MaxWidth=610};
     readonly TextBlock status=T("Łączenie…",12);
     readonly TextBlock note=T("",14,Red,true);
-    readonly UniformGrid nav=new(){Rows=1,Columns=5,Margin=new(4,6)};
+    readonly UniformGrid nav=new(){Rows=1,Columns=5,HorizontalAlignment=HorizontalAlignment.Stretch,Margin=new(0,5)};
     readonly string[] tabs=["Start","Budżet","Zakupy","Zapasy","Cele"];
     readonly string[] icons=["M3 11L12 3 21 11V21H15V14H9V21H3Z","M3 6H21V20H3Z M3 6L17 2V6 M21 11H15V15H21","M2 3H5L8 16H19L22 7H6 M8 20H11 M17 20H20","M3 4H21V9H3Z M5 9V21H19V9 M10 13H14","M12 2A10 10 0 1 1 11.99 2 M12 7A5 5 0 1 1 11.99 7 M12 12L22 2"];
     House data=new();
@@ -73,11 +77,16 @@ public class Home : UserControl
     string Who(Entry e)=>e.Person switch{"1"=>data.People[0],"2"=>data.People[1],_=>"Razem"};
     public Home(){
         Background=C("#F3F6F4");
-        var root=new Grid{RowDefinitions=new("Auto,*,Auto"),MaxWidth=610,HorizontalAlignment=HorizontalAlignment.Stretch};
-        var top=Stack(Row(Row(T("razem.",25,Green,true),status),B("Profil",Profile,White)),note);
+        HorizontalContentAlignment=HorizontalAlignment.Stretch;
+        VerticalContentAlignment=VerticalAlignment.Stretch;
+        var root=new Grid{RowDefinitions=new("Auto,*,Auto")};
+        var top=Stack(Row(Row(T("razem.",24,Green,true),status),B("Profil",Profile,White)),note);
+        top.MaxWidth=578;
+        note.IsVisible=false;
+        note.PropertyChanged+=(_,e)=>{if(e.Property==TextBlock.TextProperty)note.IsVisible=!string.IsNullOrEmpty(note.Text);};
         top.Margin=new(16,10,16,0);
         root.Children.Add(top);scroll.Content=body;Grid.SetRow(scroll,1);root.Children.Add(scroll);
-        var foot=new Border{Child=nav,Background=C(White)};Grid.SetRow(foot,2);root.Children.Add(foot);Content=root;
+        var foot=new Border{Child=nav,Background=C(White),BorderBrush=C("#DFE8E3"),BorderThickness=new(0,1,0,0)};Grid.SetRow(foot,2);root.Children.Add(foot);Content=root;
         App.Connect(Receive);
     }
     void Receive(string json,string version,string state){
@@ -121,7 +130,7 @@ public class Home : UserControl
             var button=B("",()=>Go(n),i==tab?Mist:White,color);
             var icon=new Avalonia.Controls.Shapes.Path{Data=Geometry.Parse(icons[i]),Stroke=C(color),StrokeThickness=1.8,Width=24,Height=24,HorizontalAlignment=HorizontalAlignment.Center};
             var label=T(tabs[i],12,color,true);label.HorizontalAlignment=HorizontalAlignment.Center;
-            var content=Stack(icon,label);content.Spacing=3;button.Content=content;button.Padding=new(1,6);
+            var content=Stack(icon,label);content.Spacing=3;button.Content=content;button.Padding=new(0,6);button.Margin=new(2,0);button.MinWidth=0;
             nav.Children.Add(button);
         }
         if(tab<2){
@@ -142,21 +151,22 @@ public class Home : UserControl
             T(Money(data.Available(M)),29,White,true),
             T("Wpłaty   "+Money(data.Sum(Income,M)),15,White),
             T("Do opłacenia   "+Money(bills.Sum(i=>i.Amount)),15,White),
-            B("＋  Dodaj wydatek",()=>Edit(Expense),"#D5F5AD",Ink));
-        hero.Spacing=13;Add(Card(hero,"#124E46"));
+            B("+  Dodaj wydatek",()=>Edit(Expense),"#D5F5AD",Ink));
+        hero.Spacing=9;Add(Card(hero,"#124E46"));
         Add(Row(B("Wpłata",()=>Edit(Income)),B("Rachunek",()=>Edit(Bill)),"*,*"));
         Heading("Do zrobienia");
         Add(Card(Row(Stack(T("Lista zakupów",16,Ink,true),T($"Do kupienia • {data.Get(Buy).Count()}",14,Muted)),B("Otwórz",()=>Go(2)))));
         if(!bills.Any())Add(Card(T("Brak rachunków do opłacenia w tym miesiącu.",14,Muted)));
         foreach(var i in bills)Line(i);
-        if(!data.Items.Any()) Add(Card(Stack(T("Od czego zacząć?",17,Ink,true),T("Wpiszcie swoje imiona, dodajcie wpłaty i podzielcie je na skarbonki."),B("Ustaw imiona",Profile))));
+        if(!data.Items.Any() && data.People[0]=="Osoba 1")
+            Add(Card(Row(T("Kto tworzy Wasz dom?",15,Ink,true),B("Ustaw imiona",Profile))));
     }
     void Budget(){
         decimal free=data.Sum(Income,M)-data.Sum(Jar,M)-data.Sum(Saving,M)-data.Items.Where(i=>i.Month==M && i.Parent=="" && i.Type is Bill or Expense).Sum(i=>i.Amount);
         Add(Card(Stack(T("Poza skarbonkami • po odjęciu limitów",13,Muted),T(Money(free),24,free<0?Red:Green,true),
             T("Po wszystkich zobowiązaniach zostaje "+Money(data.Available(M)),14))));
-        Add(Row(MainButton("＋ Wpłata",()=>Edit(Income)),MainButton("＋ Wydatek",()=>Edit(Expense)),"*,*"));
-        Add(Row(B("＋ Skarbonka",()=>Edit(Jar)),B("＋ Rachunek",()=>Edit(Bill)),"*,*"));
+        Add(Row(MainButton("+ Wpłata",()=>Edit(Income)),MainButton("+ Wydatek",()=>Edit(Expense)),"*,*"));
+        Add(Row(B("+ Skarbonka",()=>Edit(Jar)),B("+ Rachunek",()=>Edit(Bill)),"*,*"));
         Add(B("Kopiuj plan z poprzedniego miesiąca",()=>Save(h=>h.CopyPlan(month.AddMonths(-1).ToString("yyyy-MM"),M)),White,Green,12));
         foreach(var (kind,title) in new[]{(Jar,"Skarbonki"),(Income,"Wpłaty"),(Bill,"Rachunki"),(Expense,"Wydatki"),(Saving,"Na cele")}){
             var list=data.Get(kind,M).OrderBy(i=>i.Day).ToList();
@@ -182,12 +192,12 @@ public class Home : UserControl
         var card=Stack(Row(T(e.Name,18,Ink,true),B("Edytuj",()=>Edit(e.Type,e))),
             T(Money(used)+"  /  "+Money(e.Amount)),new ProgressBar{Value=(double)Math.Min(100,100*used/e.Amount),Height=8,Foreground=C(left<0&&!goal?Red:Green),Background=C(Mist)},
             T(goal?(left<=0?"Cel osiągnięty!":"Brakuje "+Money(left)):"Zostało "+Money(left),14,left<0&&!goal?Red:Muted));
-        if(goal)card.Children.Add(MainButton("＋ Odłóż na cel",()=>Edit(Saving,null,e)));
+        if(goal)card.Children.Add(MainButton("+ Odłóż na cel",()=>Edit(Saving,null,e)));
         Add(Card(card));
     }
     void Goals(){
         Heading("Wspólne cele");Add(T("Wpłata na cel pomniejsza budżet wybranego miesiąca. Postęp obejmuje wszystkie miesiące.",14,Muted));
-        Add(MainButton("＋ Nowy cel",()=>Edit(Goal)));
+        Add(MainButton("+ Nowy cel",()=>Edit(Goal)));
         foreach(var e in data.Get(Goal)){
             Meter(e);
             foreach(var s in data.Get(Saving).Where(i=>i.Parent==e.Id))Line(s);
@@ -196,7 +206,7 @@ public class Home : UserControl
     void Products(Kind kind){
         var shopping=kind==Buy;
         Heading(shopping?"Lista zakupów":"Domowe zapasy");
-        Add(MainButton("＋ Dodaj produkt",()=>Edit(kind)));
+        Add(MainButton("+ Dodaj produkt",()=>Edit(kind)));
         var search=new TextBox{Watermark="Szukaj produktu lub kategorii",MinHeight=46};
         Add(search);
         var results=Stack();results.Spacing=12;Add(results);
@@ -215,7 +225,7 @@ public class Home : UserControl
                     }else{
                         var planned=data.Match(e,Buy);
                         if(planned!=null)card.Children.Add(T("Na liście • "+Qty(planned),14,Green));
-                        card.Children.Add(Row(B(planned==null?"＋ Do zakupów":"Na liście",()=>Edit(Buy,planned,e)),B("Edytuj",()=>Edit(kind,e))));
+                        card.Children.Add(Row(B(planned==null?"+ Do zakupów":"Na liście",()=>Edit(Buy,planned,e)),B("Edytuj",()=>Edit(kind,e))));
                     }
                     results.Children.Add(Card(card));
                 }
