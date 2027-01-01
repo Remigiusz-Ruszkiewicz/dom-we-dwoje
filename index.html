@@ -6,6 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Razem • Nasz dom</title>
 <style>
+[hidden]{display:none!important}
 *{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#e1f3ea,#f3f6f4 65%) fixed;color:#182f32;font:16px system-ui}
 #out{position:fixed;inset:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);overflow:hidden;touch-action:none}
 main{width:min(92%,400px);margin:14dvh auto;padding:28px;background:white;border-radius:26px;box-shadow:0 12px 50px #133e3210}
@@ -14,7 +15,7 @@ input,button{display:block;width:100%;font:inherit;border:1px solid #c2d6d1;padd
 button{color:white;background:#126756;cursor:pointer}
 </style>
 <div id="out" hidden></div>
-<main><strong>razem.</strong><h1>Nasz dom</h1><p>Budżet, zakupy i wspólne cele w jednym miejscu.</p>
+<main><strong>razem.</strong><h1>Nasz dom</h1><div style="color:#50676a;margin-bottom:24px">Budżet, zakupy i wspólne cele w jednym miejscu.</div>
 <form hidden><button>Zaloguj się przez Google</button></form>
 <p role="status">Łączenie z domem…</p>
 <button id="exit" hidden>Wyloguj się</button></main>
