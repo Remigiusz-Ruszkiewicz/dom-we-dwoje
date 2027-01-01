@@ -47,10 +47,11 @@ async function start(){
             latest=snapshot.val()??{rev:0,payload:''};publish();
             if(first){
                 try{
-                    const {dotnet}=await import('./_framework/dotnet.js');
-                    await dotnet.create();
+                    msg.textContent='Uruchamianie aplikacji…';
+                    const {dotnet}=await import('./_framework/dotnet.js'+new URL(import.meta.url).search);
+                    const runtime=await dotnet.create();
                     gate.hidden=true;out.hidden=false;
-                    await dotnet.run();
+                    await runtime.runMain(runtime.getConfig().mainAssemblyName, []);
                 }catch(e){console.error(e);error('Nie udało się wczytać aplikacji. Odśwież stronę.')}
             }
         },()=>{connected=false;publish();error('Brak dostępu do domu. Sprawdź konto i reguły bazy.')});
