@@ -18,5 +18,7 @@ internal static partial class Program
         App.Write=Save;
         App.Exit=Logout;
         await AppBuilder.Configure<App>().WithInterFont().StartBrowserAppAsync("out");
+        // Keep the WASM runtime alive for rendering and Firebase callbacks.
+        await Task.Delay(Timeout.Infinite);
     }
 }
