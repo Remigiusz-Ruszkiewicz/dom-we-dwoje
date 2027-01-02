@@ -1,19 +1,16 @@
-# Razem • Dom we dwoje
+# Home Planner
 
-Aplikacja dla dwóch osób w .NET 10 i Avalonia 11.3.22. Interfejs w języku polskim, kwoty w PLN. Widok telefonu ma pięć zakładek. Wersja przeglądarkowa wymaga Firebase. Dane domowe nie trafiają do repozytorium.
+Wspólne planowanie budżetu i zakupów w .NET 10 i Avalonia Browser. Widoki miesięczne i roczne korzystają z jednej bazy Firebase Realtime Database.
 
-## Pierwsze użycie
+## Obsługa
 
-1. W profilu ustawcie imiona. Przy wpłatach, rachunkach i zakupach wybierzcie odpowiednią osobę. Imiona w profilu są wspólnymi etykietami, wybór osoby jest ręczny.
-2. Na ekranie startowym ustaw miesiąc i dodaj wpłaty. W Budżecie utwórz skarbonki z limitami. Rachunki i wydatki mogą być przypisane do jednej skarbonki lub pozostać poza nimi. Kopiowanie planu przenosi limity i rachunki bez wpłat i bez statusu opłacenia. Dzień 31 oznacza ostatni dzień w krótszym miesiącu.
-3. Na ekranie startowym od wpłat odejmowane są wszystkie rachunki, wydatki i wpłaty na cele. Limity nie obciążają salda drugi raz. Budżet pokazuje również kwotę po zarezerwowaniu limitów. Przekroczenie limitu widać w skarbonce.
-4. W Zakupach wpisz nazwę, ilość, jednostkę, kategorię i kupującego. „Kupione” przenosi produkt do zapasów. Koszt paragonu dodaj jako wydatek. Stan po zużyciu zmień w Zapasach. Identyfikacja produktu używa nazwy i jednostki, bez przeliczania g na kg. Kategorie można wpisywać samodzielnie.
-5. Cele są wspólne dla wszystkich miesięcy. Wybierz miesiąc na ekranie startowym przed odłożeniem pieniędzy na cel.
+- **Pulpit** pokazuje wpłaty, wydatki, oszczędności i saldo po zobowiązaniach. Wybierz „Cały rok”, aby porównać miesiące. Wydatki obejmują opłacone rachunki. Zarezerwowane środki na pozostałe rachunki są wykazane osobno.
+- **Budżet** pozwala przypisywać płatności do skarbonek. Powielenie planu przenosi limity i rachunki, pozostawiając wpłaty i wydatki w poprzednim miesiącu.
+- **Zakupy** to wspólna lista. Przy oznaczeniu produktu jako kupiony konto zalogowanego użytkownika wskazuje kupującego. Kwotę można uzupełnić później.
+- **Kupione** zawiera zakupy według miesiąca. Wprowadź cenę całego zakupu i przesuń suwak albo wpisz osobne pozycje, przypisując je jednej osobie lub obu po połowie. Suma pozycji jest kwotą zakupu. Podział określa udział w koszcie, a kupujący jest płatnikiem całego zakupu. Rozliczenie nie rejestruje późniejszych zwrotów. Każdy zakup stanowi jeden wydatek budżetu.
+- **Cele** pokazują wszystkie wpłaty na cel, niezależnie od miesiąca. Wpłata pomniejsza dostępne środki wybranego miesiąca.
+- **Profil** pozwala przełączać motyw na urządzeniu, wylogować się oraz odczytać stare zapasy, jeśli istnieją.
 
-## Uruchamianie
+## Wdrożenie
 
-Projekt korzysta z .NET 10, Avalonia Browser i Firebase Realtime Database. Polecenie bash build.sh układa pliki w katalogach projektów, uruchamia testy i publikuje stronę do Browser/bin/Release/net10.0-browser/publish/wwwroot. Potrzebne są Node.js, SDK wskazane w global.json oraz dotnet workload install wasm-tools. Udostępnij wynik przez HTTPS. W GitHub Actions proces uruchamia się po każdej zmianie main.
-
-Plik config.json zawiera publiczne identyfikatory SDK. Dostęp do /home jest ograniczony prywatnymi regułami Firebase do dwóch zweryfikowanych kont Google. Przy własnym wdrożeniu użyj osobnego projektu Firebase i własnej konfiguracji. Włącz Google w Authentication, dodaj domenę Pages do Authorized domains i skonfiguruj reguły przed pierwszym użyciem. Nie publikuj adresów domowników ani kluczy administracyjnych.
-
-Wspólny dokument w /home ma licznik wersji. Nasłuch onValue dostarcza zmiany. Transakcja odrzuca zapis oparty na starszej wersji. Przy konflikcie otwórz formularz ponownie. Podczas utraty łączności ostatnie dane mogą być nieaktualne. Rozpoczęty zapis może oczekiwać na ponowne połączenie. Limit dokumentu to 2 mln znaków, każda zmiana przesyła cały dokument.
+Potrzebne są Node.js, .NET SDK zgodny z global.json oraz wasm-tools. Skrypt bash build.sh przygotowuje strukturę projektów, sprawdza logikę i publikuje stronę do Browser/bin/Release/net10.0-browser/publish/wwwroot. GitHub Actions publikuje main w Pages. Przy samodzielnym wdrożeniu skonfiguruj osobny projekt Firebase, logowanie Google i autoryzowaną domenę. Plik config.json zawiera publiczne ustawienia SDK. Dostęp do /home musi być ograniczony w regułach bazy do zweryfikowanych domowników. Identyfikatory profili w kodzie służą tylko do prezentacji. Wspólny dokument jest aktualizowany przez transakcję sprawdzającą wersję. Po wykryciu konfliktu otwórz formularz ponownie. Po aktualizacji aplikacji zamknij poprzednie wersje na wszystkich urządzeniach.

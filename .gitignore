@@ -1,0 +1,15 @@
+bin/
+obj/
+*.user
+.DS_Store
+*.local.json
+Browser/wwwroot/config.json
+work/
+outputs/
+*.log
+
+/Browser/
+/Dom/
+/Tests/
+
+/Desktop/

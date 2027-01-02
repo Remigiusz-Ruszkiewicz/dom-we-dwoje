@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f3f6f4">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>Razem • Nasz dom</title>
+<title>Home Planner</title>
 <style>
 [hidden]{display:none!important}
 *{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#e1f3ea,#f3f6f4 65%) fixed;color:#182f32;font:16px system-ui}
@@ -16,9 +16,14 @@ main{width:min(92%,400px);margin:14dvh auto;padding:28px;background:white;border
 strong{font-size:30px;color:#126756}h1{font-size:23px;margin-top:40px}p{line-height:1.55;color:#50676a}
 input,button{display:block;width:100%;font:inherit;border:1px solid #c2d6d1;padding:14px;border-radius:12px;margin:6px 0 18px}
 button{color:white;background:#126756;cursor:pointer}
+html.dark{color-scheme:dark}
+html.dark body,html.dark body:has(#out:not([hidden])){background:#10191c;color:#f1f8f6}
+html.dark main,html.dark #out:not([hidden]) + .home-indicator{background:#1b282d}
+html.dark strong{color:#85e6c6}
+html.dark p,html.dark main div{color:#b4c8cb!important}
 </style>
 <div id="out" hidden></div><div class="home-indicator" aria-hidden="true"></div>
-<main><strong>razem.</strong><h1>Nasz dom</h1><div style="color:#50676a;margin-bottom:24px">Budżet, zakupy i wspólne cele w jednym miejscu.</div>
+<main><strong>Home Planner</strong><h1>Nasz dom</h1><div style="color:#50676a;margin-bottom:24px">Budżet, zakupy i Wasze cele.</div>
 <form hidden><button>Zaloguj się przez Google</button></form>
 <p role="status">Łączenie z domem…</p>
 <button id="exit" hidden>Wyloguj się</button></main>

@@ -12,8 +12,22 @@ internal static partial class Program
     [JSImport("globalThis.razem.logout")]
     private static partial void Logout();
 
+    [JSImport("globalThis.razem.actor")]
+    private static partial string Actor();
+    [JSImport("globalThis.razem.dark")]
+    private static partial bool Dark();
+    [JSImport("globalThis.razem.theme")]
+    private static partial void Theme(bool dark);
+
+    [JSImport("globalThis.razem.space")]
+    private static partial void Space([JSMarshalAs<JSType.Function>] Action insert);
+
     public static async Task Main(string[] args)
     {
+        App.Actor=Actor();
+        App.ConnectSpace=Space;
+        App.Dark=Dark();
+        App.ChangeTheme=Theme;
         App.Connect=Listen;
         App.Write=Save;
         App.Exit=Logout;
